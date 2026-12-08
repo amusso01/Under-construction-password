@@ -1,0 +1,30 @@
+/* Password Protection for Maintenance: settings screen. */
+
+.ppfm-settings .notice.inline {
+	margin: 16px 0;
+}
+
+.ppfm-logo-preview:empty {
+	display: none;
+}
+
+.ppfm-logo-preview img {
+	display: block;
+	max-width: 240px;
+	max-height: 120px;
+	width: auto;
+	height: auto;
+	margin-bottom: 8px;
+	padding: 8px;
+	border: 1px solid #dcdcde;
+	background: #f6f7f7;
+}
+
+.ppfm-logo-remove {
+	margin-inline-start: 8px;
+	vertical-align: middle;
+}
+
+.ppfm-logo-remove[hidden] {
+	display: none;
+}
