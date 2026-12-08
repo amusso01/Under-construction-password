@@ -1,0 +1,12 @@
+# Files left out of the WordPress.org release (WP-CLI dist-archive, SVN deploy actions).
+.git
+.github
+.wordpress-org
+.gitattributes
+.gitignore
+.distignore
+README.md
+*.zip
+.DS_Store
+node_modules
+vendor

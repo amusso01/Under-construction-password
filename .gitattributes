@@ -1,0 +1,10 @@
+# Normalise line endings.
+* text=auto eol=lf
+
+# Files left out of `git archive` (the WordPress.org release zip).
+.gitattributes export-ignore
+.gitignore     export-ignore
+.distignore    export-ignore
+.github        export-ignore
+.wordpress-org export-ignore
+README.md      export-ignore
