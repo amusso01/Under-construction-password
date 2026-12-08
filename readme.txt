@@ -1,6 +1,6 @@
-=== Password Protection for Maintenance ===
+=== Under Construction Password ===
 Contributors: andreamusso
-Tags: maintenance mode, under construction, coming soon, password protect, maintenance
+Tags: under construction, maintenance mode, coming soon, password protect, private site
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
@@ -8,11 +8,11 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Show visitors a simple maintenance page with your logo and a message. Anyone with the password you set sees the whole site.
+Under construction and maintenance mode page with a password. Visitors see your logo and a message; people with the password see the whole site.
 
 == Description ==
 
-Password Protection for Maintenance closes your site while you build or fix it, and lets the right people in with a password.
+Under Construction Password closes your site while you build or fix it, and lets the right people in with a password.
 
 While maintenance mode is on, every page of the site redirects to the home page, which shows:
 
@@ -36,7 +36,7 @@ The maintenance page is sent with HTTP status 503 and a `Retry-After` header. Se
 
 = Features =
 
-* Settings → Maintenance Password: an on/off switch, logo, message and password.
+* Settings → Under Construction: an on/off switch, logo, message and password.
 * A red "Maintenance mode: ON" warning in the admin bar while the site is closed.
 * "Preview what visitors see", available even while maintenance mode is off.
 * Changing the password locks out everyone who used the old one.
@@ -45,27 +45,29 @@ The maintenance page is sent with HTTP status 503 and a `Retry-After` header. Se
 
 = For developers =
 
+Development happens on GitHub: https://github.com/amusso01/Under-construction-password. Bug reports and pull requests are welcome.
+
 Filters:
 
-* `ppfm_bypass` (bool, default false): return true to let a request through, for example from an allowlisted IP address or for a user role.
-* `ppfm_access_duration` (int seconds, default 30 days): how long a visitor keeps access.
-* `ppfm_max_attempts` (int, default 5) and `ppfm_lockout_duration` (int seconds, default 15 minutes): the failed-attempt limit.
-* `ppfm_client_ip` (string): the IP address used for that limit. Only `REMOTE_ADDR` is used by default. Return the real address if the site sits behind a trusted proxy.
-* `ppfm_status_code` (int, default 503) and `ppfm_retry_after` (int seconds, default 3600): the maintenance page's HTTP status and Retry-After header.
+* `ucpw_bypass` (bool, default false): return true to let a request through, for example from an allowlisted IP address or for a user role.
+* `ucpw_access_duration` (int seconds, default 30 days): how long a visitor keeps access.
+* `ucpw_max_attempts` (int, default 5) and `ucpw_lockout_duration` (int seconds, default 15 minutes): the failed-attempt limit.
+* `ucpw_client_ip` (string): the IP address used for that limit. Only `REMOTE_ADDR` is used by default. Return the real address if the site sits behind a trusted proxy.
+* `ucpw_status_code` (int, default 503) and `ucpw_retry_after` (int seconds, default 3600): the maintenance page's HTTP status and Retry-After header.
 
 Actions:
 
-* `ppfm_holding_page_head`: fires in the `<head>` of the maintenance page. Use it to print extra styles.
+* `ucpw_holding_page_head`: fires in the `<head>` of the maintenance page. Use it to print extra styles.
 
 Example: let administrators through without the password.
 
-`add_filter( 'ppfm_bypass', fn() => current_user_can( 'manage_options' ) );`
+`add_filter( 'ucpw_bypass', fn() => current_user_can( 'manage_options' ) );`
 
 == Installation ==
 
-1. Upload the `password-protection-for-maintenance` folder to `/wp-content/plugins/`, or install the plugin from the Plugins screen.
+1. Upload the `under-construction-password` folder to `/wp-content/plugins/`, or install the plugin from the Plugins screen.
 2. Activate the plugin. Maintenance mode starts switched off.
-3. Go to Settings → Maintenance Password. Choose a logo, write a message and set a password.
+3. Go to Settings → Under Construction. Choose a logo, write a message and set a password.
 4. Tick "Send visitors to the maintenance page" and save.
 
 == Frequently Asked Questions ==
@@ -76,7 +78,7 @@ No. The dashboard and the login page are never blocked. Sign in as usual and unt
 
 = Why do I see the maintenance page while signed in? =
 
-The password is the only way past it, for everyone. Enter it once and your browser remembers it for 30 days. To let signed-in administrators through automatically, use the `ppfm_bypass` filter shown under "For developers".
+The password is the only way past it, for everyone. Enter it once and your browser remembers it for 30 days. To let signed-in administrators through automatically, use the `ucpw_bypass` filter shown under "For developers".
 
 = What happens if I don't set a password? =
 

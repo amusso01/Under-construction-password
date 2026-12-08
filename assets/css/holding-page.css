@@ -1,4 +1,4 @@
-/* Password Protection for Maintenance: the maintenance page. */
+/* Under Construction Password: the maintenance page. */
 
 *,
 *::before,
@@ -11,7 +11,7 @@ html {
 	color-scheme: light;
 }
 
-.ppfm-body {
+.ucpw-body {
 	display: grid;
 	place-items: center;
 	min-height: 100%;
@@ -24,13 +24,13 @@ html {
 	line-height: 1.5;
 }
 
-.ppfm-main {
+.ucpw-main {
 	width: 100%;
 	max-width: 420px;
 	text-align: center;
 }
 
-.ppfm-title {
+.ucpw-title {
 	margin: 0 0 24px;
 	font-size: 28px;
 	font-weight: 600;
@@ -38,7 +38,7 @@ html {
 	overflow-wrap: anywhere;
 }
 
-.ppfm-logo {
+.ucpw-logo {
 	display: block;
 	width: min(320px, 80vw);
 	height: auto;
@@ -47,29 +47,29 @@ html {
 	object-fit: contain;
 }
 
-.ppfm-message {
+.ucpw-message {
 	margin: 0 0 32px;
 	color: #50575e;
 	font-size: 18px;
 }
 
-.ppfm-form {
+.ucpw-form {
 	display: grid;
 	gap: 8px;
 	text-align: start;
 }
 
-.ppfm-label {
+.ucpw-label {
 	font-size: 14px;
 	font-weight: 600;
 }
 
-.ppfm-row {
+.ucpw-row {
 	display: flex;
 	gap: 8px;
 }
 
-.ppfm-input {
+.ucpw-input {
 	flex: 1;
 	min-width: 0;
 	padding: 10px 12px;
@@ -80,17 +80,17 @@ html {
 	font: inherit;
 }
 
-.ppfm-input:focus {
+.ucpw-input:focus {
 	border-color: #2271b1;
 	outline: 2px solid #2271b1;
 	outline-offset: 1px;
 }
 
-.ppfm-input[aria-invalid="true"] {
+.ucpw-input[aria-invalid="true"] {
 	border-color: #b32d2e;
 }
 
-.ppfm-button {
+.ucpw-button {
 	padding: 10px 20px;
 	border: 0;
 	border-radius: 4px;
@@ -101,16 +101,16 @@ html {
 	cursor: pointer;
 }
 
-.ppfm-button:hover {
+.ucpw-button:hover {
 	background: #3c434a;
 }
 
-.ppfm-button:focus-visible {
+.ucpw-button:focus-visible {
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
 
-.ppfm-error {
+.ucpw-error {
 	margin: 0;
 	color: #b32d2e;
 	font-size: 14px;

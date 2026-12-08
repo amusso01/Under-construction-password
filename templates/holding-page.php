@@ -2,9 +2,9 @@
 /**
  * The maintenance page visitors see.
  *
- * @package PasswordProtectionForMaintenance
+ * @package UnderConstructionPassword
  *
- * @var array{site_name: string, title: string, logo_id: int, logo_attr: array<string, string>, message: string, has_password: bool, form_action: string, error: string} $view Prepared by PPFM_Gate.
+ * @var array{site_name: string, title: string, logo_id: int, logo_attr: array<string, string>, message: string, has_password: bool, form_action: string, error: string} $view Prepared by UCPW_Gate.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -18,17 +18,17 @@ defined( 'ABSPATH' ) || exit;
 	<title><?php echo esc_html( $view['title'] ); ?></title>
 	<?php
 	wp_site_icon();
-	wp_print_styles( 'ppfm-holding-page' );
+	wp_print_styles( 'ucpw-holding-page' );
 
 	/**
 	 * Fires in the head of the maintenance page. Use it to print extra styles.
 	 */
-	do_action( 'ppfm_holding_page_head' );
+	do_action( 'ucpw_holding_page_head' );
 	?>
 </head>
-<body class="ppfm-body">
-	<main class="ppfm-main">
-		<h1 class="ppfm-title">
+<body class="ucpw-body">
+	<main class="ucpw-main">
+		<h1 class="ucpw-title">
 			<?php if ( $view['logo_id'] ) : ?>
 				<?php echo wp_get_attachment_image( $view['logo_id'], 'full', false, $view['logo_attr'] ); ?>
 			<?php else : ?>
@@ -36,29 +36,29 @@ defined( 'ABSPATH' ) || exit;
 			<?php endif; ?>
 		</h1>
 
-		<p class="ppfm-message"><?php echo esc_html( $view['message'] ); ?></p>
+		<p class="ucpw-message"><?php echo esc_html( $view['message'] ); ?></p>
 
 		<?php if ( $view['has_password'] ) : ?>
-			<form class="ppfm-form" method="post" action="<?php echo esc_url( $view['form_action'] ); ?>">
-				<label class="ppfm-label" for="ppfm-password"><?php echo esc_html__( 'Password', 'password-protection-for-maintenance' ); ?></label>
-				<div class="ppfm-row">
+			<form class="ucpw-form" method="post" action="<?php echo esc_url( $view['form_action'] ); ?>">
+				<label class="ucpw-label" for="ucpw-password"><?php echo esc_html__( 'Password', 'under-construction-password' ); ?></label>
+				<div class="ucpw-row">
 					<input
-						class="ppfm-input"
+						class="ucpw-input"
 						type="password"
-						id="ppfm-password"
-						name="<?php echo esc_attr( PPFM_Gate::PASSWORD_FIELD ); ?>"
+						id="ucpw-password"
+						name="<?php echo esc_attr( UCPW_Gate::PASSWORD_FIELD ); ?>"
 						autocomplete="current-password"
 						required
 						<?php if ( '' !== $view['error'] ) : ?>
 							aria-invalid="true"
-							aria-describedby="ppfm-error"
+							aria-describedby="ucpw-error"
 						<?php endif; ?>
 					>
-					<button class="ppfm-button" type="submit"><?php echo esc_html__( 'Enter', 'password-protection-for-maintenance' ); ?></button>
+					<button class="ucpw-button" type="submit"><?php echo esc_html__( 'Enter', 'under-construction-password' ); ?></button>
 				</div>
-				<?php wp_nonce_field( PPFM_Gate::NONCE_ACTION, PPFM_Gate::NONCE_FIELD, false ); ?>
+				<?php wp_nonce_field( UCPW_Gate::NONCE_ACTION, UCPW_Gate::NONCE_FIELD, false ); ?>
 				<?php if ( '' !== $view['error'] ) : ?>
-					<p class="ppfm-error" id="ppfm-error" role="alert"><?php echo esc_html( $view['error'] ); ?></p>
+					<p class="ucpw-error" id="ucpw-error" role="alert"><?php echo esc_html( $view['error'] ); ?></p>
 				<?php endif; ?>
 			</form>
 		<?php endif; ?>

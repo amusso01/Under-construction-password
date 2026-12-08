@@ -1,19 +1,19 @@
 /**
- * Password Protection for Maintenance: logo picker on the settings screen.
+ * Under Construction Password: logo picker on the settings screen.
  */
 ( function () {
 	'use strict';
 
-	const field = document.querySelector( '.ppfm-logo-field' );
+	const field = document.querySelector( '.ucpw-logo-field' );
 
 	if ( ! field || ! window.wp || ! window.wp.media ) {
 		return;
 	}
 
 	const input = field.querySelector( 'input[type="hidden"]' );
-	const preview = field.querySelector( '.ppfm-logo-preview' );
-	const selectButton = field.querySelector( '.ppfm-logo-select' );
-	const removeButton = field.querySelector( '.ppfm-logo-remove' );
+	const preview = field.querySelector( '.ucpw-logo-preview' );
+	const selectButton = field.querySelector( '.ucpw-logo-select' );
+	const removeButton = field.querySelector( '.ucpw-logo-remove' );
 	let frame = null;
 
 	function showLogo( url ) {

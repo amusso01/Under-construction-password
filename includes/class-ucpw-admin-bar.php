@@ -2,7 +2,7 @@
 /**
  * Admin bar: a warning while maintenance mode is on.
  *
- * @package PasswordProtectionForMaintenance
+ * @package UnderConstructionPassword
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,9 +10,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Shows administrators that visitors are being sent to the maintenance page.
  */
-final class PPFM_Admin_Bar {
+final class UCPW_Admin_Bar {
 
-	private const NODE_ID = 'ppfm-status';
+	private const NODE_ID = 'ucpw-status';
 
 	/**
 	 * Register the hooks.
@@ -36,10 +36,10 @@ final class PPFM_Admin_Bar {
 		$admin_bar->add_node(
 			array(
 				'id'    => self::NODE_ID,
-				'title' => esc_html__( 'Maintenance mode: ON', 'password-protection-for-maintenance' ),
-				'href'  => PPFM_Settings::page_url(),
+				'title' => esc_html__( 'Maintenance mode: ON', 'under-construction-password' ),
+				'href'  => UCPW_Settings::page_url(),
 				'meta'  => array(
-					'title' => __( 'Visitors without the password see the maintenance page.', 'password-protection-for-maintenance' ),
+					'title' => __( 'Visitors without the password see the maintenance page.', 'under-construction-password' ),
 				),
 			)
 		);
@@ -48,8 +48,8 @@ final class PPFM_Admin_Bar {
 			array(
 				'parent' => self::NODE_ID,
 				'id'     => self::NODE_ID . '-preview',
-				'title'  => esc_html__( 'Preview what visitors see', 'password-protection-for-maintenance' ),
-				'href'   => PPFM_Gate::preview_url(),
+				'title'  => esc_html__( 'Preview what visitors see', 'under-construction-password' ),
+				'href'   => UCPW_Gate::preview_url(),
 				'meta'   => array( 'target' => '_blank' ),
 			)
 		);
@@ -58,8 +58,8 @@ final class PPFM_Admin_Bar {
 			array(
 				'parent' => self::NODE_ID,
 				'id'     => self::NODE_ID . '-settings',
-				'title'  => esc_html__( 'Settings', 'password-protection-for-maintenance' ),
-				'href'   => PPFM_Settings::page_url(),
+				'title'  => esc_html__( 'Settings', 'under-construction-password' ),
+				'href'   => UCPW_Settings::page_url(),
 			)
 		);
 	}
@@ -85,6 +85,6 @@ final class PPFM_Admin_Bar {
 	 * Whether the current user should see the warning.
 	 */
 	private function should_show(): bool {
-		return current_user_can( 'manage_options' ) && PPFM_Settings::is_enabled();
+		return current_user_can( 'manage_options' ) && UCPW_Settings::is_enabled();
 	}
 }

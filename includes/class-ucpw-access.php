@@ -2,7 +2,7 @@
 /**
  * Access: the password check, the access cookie and the failed-attempt limit.
  *
- * @package PasswordProtectionForMaintenance
+ * @package UnderConstructionPassword
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -14,10 +14,10 @@ defined( 'ABSPATH' ) || exit;
  * current password. It never contains the password, and changing the password invalidates
  * every cookie issued for the old one.
  */
-final class PPFM_Access {
+final class UCPW_Access {
 
-	private const COOKIE_PREFIX   = 'ppfm_access_';
-	private const FAILURES_PREFIX = 'ppfm_failures_';
+	private const COOKIE_PREFIX   = 'ucpw_access_';
+	private const FAILURES_PREFIX = 'ucpw_failures_';
 
 	/**
 	 * Whether the given password matches the one set in the settings.
@@ -25,7 +25,7 @@ final class PPFM_Access {
 	 * @param string $password Normalised password from the form.
 	 */
 	public function check_password( string $password ): bool {
-		$stored = PPFM_Settings::password();
+		$stored = UCPW_Settings::password();
 
 		return '' !== $stored && '' !== $password && hash_equals( $stored, $password );
 	}
@@ -34,7 +34,7 @@ final class PPFM_Access {
 	 * Whether the visitor holds a valid access cookie for the current password.
 	 */
 	public function has_valid_cookie(): bool {
-		$password = PPFM_Settings::password();
+		$password = UCPW_Settings::password();
 		$name     = $this->cookie_name();
 
 		if ( '' === $password || ! isset( $_COOKIE[ $name ] ) || ! is_string( $_COOKIE[ $name ] ) ) {
@@ -60,12 +60,12 @@ final class PPFM_Access {
 		 *
 		 * @param int $seconds Duration in seconds. Default 30 days.
 		 */
-		$duration = (int) apply_filters( 'ppfm_access_duration', 30 * DAY_IN_SECONDS );
+		$duration = (int) apply_filters( 'ucpw_access_duration', 30 * DAY_IN_SECONDS );
 		$expiry   = (string) ( time() + max( MINUTE_IN_SECONDS, $duration ) );
 
 		setcookie(
 			$this->cookie_name(),
-			$expiry . '.' . $this->sign( $expiry, PPFM_Settings::password() ),
+			$expiry . '.' . $this->sign( $expiry, UCPW_Settings::password() ),
 			array(
 				'expires'  => (int) $expiry,
 				'path'     => COOKIEPATH ? COOKIEPATH : '/',
@@ -93,7 +93,7 @@ final class PPFM_Access {
 		 *
 		 * @param int $seconds Duration in seconds. Default 15 minutes.
 		 */
-		$window = (int) apply_filters( 'ppfm_lockout_duration', 15 * MINUTE_IN_SECONDS );
+		$window = (int) apply_filters( 'ucpw_lockout_duration', 15 * MINUTE_IN_SECONDS );
 
 		set_transient( $this->failures_key(), $this->failures() + 1, max( MINUTE_IN_SECONDS, $window ) );
 	}
@@ -138,7 +138,7 @@ final class PPFM_Access {
 		 *
 		 * @param int $attempts Default 5.
 		 */
-		return max( 1, (int) apply_filters( 'ppfm_max_attempts', 5 ) );
+		return max( 1, (int) apply_filters( 'ucpw_max_attempts', 5 ) );
 	}
 
 	/**
@@ -152,7 +152,7 @@ final class PPFM_Access {
 	 * The visitor's IP address.
 	 *
 	 * Only `REMOTE_ADDR` is used by default, because forwarding headers can be forged. Sites
-	 * behind a trusted proxy can supply the real address with the `ppfm_client_ip` filter.
+	 * behind a trusted proxy can supply the real address with the `ucpw_client_ip` filter.
 	 */
 	private function client_ip(): string {
 		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? filter_var( wp_unslash( $_SERVER['REMOTE_ADDR'] ), FILTER_VALIDATE_IP ) : false;
@@ -162,6 +162,6 @@ final class PPFM_Access {
 		 *
 		 * @param string $ip Validated `REMOTE_ADDR`, or an empty string.
 		 */
-		return (string) apply_filters( 'ppfm_client_ip', is_string( $ip ) ? $ip : '' );
+		return (string) apply_filters( 'ucpw_client_ip', is_string( $ip ) ? $ip : '' );
 	}
 }

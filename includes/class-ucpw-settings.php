@@ -1,8 +1,8 @@
 <?php
 /**
- * Settings: the stored option and the Settings → Maintenance Password screen.
+ * Settings: the stored option and the Settings → Under Construction screen.
  *
- * @package PasswordProtectionForMaintenance
+ * @package UnderConstructionPassword
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,12 +10,12 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads, sanitises and edits the plugin's single option.
  */
-final class PPFM_Settings {
+final class UCPW_Settings {
 
-	public const OPTION = 'ppfm_settings';
-	public const PAGE   = 'ppfm-settings';
+	public const OPTION = 'ucpw_settings';
+	public const PAGE   = 'ucpw-settings';
 
-	private const GROUP               = 'ppfm_settings_group';
+	private const GROUP               = 'ucpw_settings_group';
 	private const PASSWORD_MAX_LENGTH = 200;
 
 	/**
@@ -36,7 +36,7 @@ final class PPFM_Settings {
 	 * The message shown when none is set.
 	 */
 	public static function default_message(): string {
-		return __( 'Website under construction', 'password-protection-for-maintenance' );
+		return __( 'Website under construction', 'under-construction-password' );
 	}
 
 	/**
@@ -104,7 +104,7 @@ final class PPFM_Settings {
 		add_action( 'admin_init', array( $this, 'register_setting' ) );
 		add_action( 'admin_menu', array( $this, 'add_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( PPFM_FILE ), array( $this, 'add_action_link' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( UCPW_FILE ), array( $this, 'add_action_link' ) );
 	}
 
 	/**
@@ -152,12 +152,12 @@ final class PPFM_Settings {
 	}
 
 	/**
-	 * Add Settings → Maintenance Password.
+	 * Add Settings → Under Construction.
 	 */
 	public function add_page(): void {
 		add_options_page(
-			__( 'Password Protection for Maintenance', 'password-protection-for-maintenance' ),
-			__( 'Maintenance Password', 'password-protection-for-maintenance' ),
+			__( 'Under Construction Password', 'under-construction-password' ),
+			__( 'Under Construction', 'under-construction-password' ),
 			'manage_options',
 			self::PAGE,
 			array( $this, 'render_page' )
@@ -175,8 +175,8 @@ final class PPFM_Settings {
 		}
 
 		wp_enqueue_media();
-		wp_enqueue_style( 'ppfm-admin', PPFM_URL . 'assets/css/admin.css', array(), PPFM_VERSION );
-		wp_enqueue_script( 'ppfm-admin', PPFM_URL . 'assets/js/admin.js', array( 'media-views' ), PPFM_VERSION, true );
+		wp_enqueue_style( 'ucpw-admin', UCPW_URL . 'assets/css/admin.css', array(), UCPW_VERSION );
+		wp_enqueue_script( 'ucpw-admin', UCPW_URL . 'assets/js/admin.js', array( 'media-views' ), UCPW_VERSION, true );
 	}
 
 	/**
@@ -189,7 +189,7 @@ final class PPFM_Settings {
 		$settings_link = sprintf(
 			'<a href="%1$s">%2$s</a>',
 			esc_url( self::page_url() ),
-			esc_html__( 'Settings', 'password-protection-for-maintenance' )
+			esc_html__( 'Settings', 'under-construction-password' )
 		);
 
 		array_unshift( $links, $settings_link );
@@ -217,9 +217,9 @@ final class PPFM_Settings {
 			'message'     => $settings['message'],
 			'placeholder' => self::default_message(),
 			'password'    => $settings['password'],
-			'preview_url' => PPFM_Gate::preview_url(),
+			'preview_url' => UCPW_Gate::preview_url(),
 		);
 
-		require PPFM_DIR . 'templates/admin-settings.php';
+		require UCPW_DIR . 'templates/admin-settings.php';
 	}
 }

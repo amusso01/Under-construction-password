@@ -2,7 +2,7 @@
 /**
  * Gate: sends visitors to the maintenance page and handles the password form.
  *
- * @package PasswordProtectionForMaintenance
+ * @package UnderConstructionPassword
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -13,12 +13,12 @@ defined( 'ABSPATH' ) || exit;
  * Only front-end page rendering reaches `template_redirect`, so wp-admin, wp-login.php, the
  * REST API, admin-ajax, admin-post, cron and XML-RPC are never affected.
  */
-final class PPFM_Gate {
+final class UCPW_Gate {
 
-	public const PREVIEW_ARG    = 'ppfm_preview';
-	public const PASSWORD_FIELD = 'ppfm_password';
-	public const NONCE_FIELD    = 'ppfm_nonce';
-	public const NONCE_ACTION   = 'ppfm_unlock';
+	public const PREVIEW_ARG    = 'ucpw_preview';
+	public const PASSWORD_FIELD = 'ucpw_password';
+	public const NONCE_FIELD    = 'ucpw_nonce';
+	public const NONCE_ACTION   = 'ucpw_unlock';
 
 	/**
 	 * Error shown on the maintenance page after a failed attempt.
@@ -30,9 +30,9 @@ final class PPFM_Gate {
 	/**
 	 * Constructor.
 	 *
-	 * @param PPFM_Access $access Password and cookie checks.
+	 * @param UCPW_Access $access Password and cookie checks.
 	 */
-	public function __construct( private PPFM_Access $access ) {}
+	public function __construct( private UCPW_Access $access ) {}
 
 	/**
 	 * URL that shows administrators the maintenance page as visitors see it.
@@ -54,7 +54,7 @@ final class PPFM_Gate {
 	public function handle_request(): void {
 		$is_preview = $this->is_preview();
 
-		if ( ( ! $is_preview && ! PPFM_Settings::is_enabled() ) || $this->is_exempt() ) {
+		if ( ( ! $is_preview && ! UCPW_Settings::is_enabled() ) || $this->is_exempt() ) {
 			return;
 		}
 
@@ -76,7 +76,7 @@ final class PPFM_Gate {
 		 *
 		 * @param bool $bypass Default false.
 		 */
-		if ( apply_filters( 'ppfm_bypass', false ) ) {
+		if ( apply_filters( 'ucpw_bypass', false ) ) {
 			return;
 		}
 
@@ -91,7 +91,7 @@ final class PPFM_Gate {
 
 		$this->prevent_caching();
 		// 302, never 301: browsers cache a 301 for good and would keep redirecting after launch.
-		wp_safe_redirect( home_url( '/' ), 302, 'Password Protection for Maintenance' );
+		wp_safe_redirect( home_url( '/' ), 302, 'Under Construction Password' );
 		exit;
 	}
 
@@ -136,30 +136,30 @@ final class PPFM_Gate {
 			: '';
 
 		if ( ! wp_verify_nonce( $nonce, self::NONCE_ACTION ) ) {
-			$this->error = __( 'This page expired. Please enter the password again.', 'password-protection-for-maintenance' );
+			$this->error = __( 'This page expired. Please enter the password again.', 'under-construction-password' );
 			return;
 		}
 
 		if ( $this->access->is_rate_limited() ) {
-			$this->error = __( 'Too many attempts. Please try again in a few minutes.', 'password-protection-for-maintenance' );
+			$this->error = __( 'Too many attempts. Please try again in a few minutes.', 'under-construction-password' );
 			return;
 		}
 
 		$password = isset( $_POST[ self::PASSWORD_FIELD ] ) && is_string( $_POST[ self::PASSWORD_FIELD ] )
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- A password is compared, never stored or printed; sanitising would change it.
-			? PPFM_Settings::normalize_password( wp_unslash( $_POST[ self::PASSWORD_FIELD ] ) )
+			? UCPW_Settings::normalize_password( wp_unslash( $_POST[ self::PASSWORD_FIELD ] ) )
 			: '';
 
 		if ( ! $this->access->check_password( $password ) ) {
 			$this->access->record_failure();
-			$this->error = __( 'That password is not correct.', 'password-protection-for-maintenance' );
+			$this->error = __( 'That password is not correct.', 'under-construction-password' );
 			return;
 		}
 
 		$this->access->clear_failures();
 		$this->access->grant();
 		$this->prevent_caching();
-		wp_safe_redirect( home_url( '/' ), 303, 'Password Protection for Maintenance' );
+		wp_safe_redirect( home_url( '/' ), 303, 'Under Construction Password' );
 		exit;
 	}
 
@@ -197,7 +197,7 @@ final class PPFM_Gate {
 		 *
 		 * @param int $status Default 503.
 		 */
-		$status = (int) apply_filters( 'ppfm_status_code', 503 );
+		$status = (int) apply_filters( 'ucpw_status_code', 503 );
 		status_header( $status );
 
 		if ( 503 === $status ) {
@@ -206,17 +206,17 @@ final class PPFM_Gate {
 			 *
 			 * @param int $seconds Default one hour.
 			 */
-			header( 'Retry-After: ' . absint( apply_filters( 'ppfm_retry_after', HOUR_IN_SECONDS ) ) );
+			header( 'Retry-After: ' . absint( apply_filters( 'ucpw_retry_after', HOUR_IN_SECONDS ) ) );
 		}
 
 		header( 'Content-Type: text/html; charset=' . get_bloginfo( 'charset' ) );
 		header( 'X-Robots-Tag: noindex, nofollow' );
 
-		wp_register_style( 'ppfm-holding-page', PPFM_URL . 'assets/css/holding-page.css', array(), PPFM_VERSION );
+		wp_register_style( 'ucpw-holding-page', UCPW_URL . 'assets/css/holding-page.css', array(), UCPW_VERSION );
 
 		$view = $this->view_data();
 
-		require PPFM_DIR . 'templates/holding-page.php';
+		require UCPW_DIR . 'templates/holding-page.php';
 		exit;
 	}
 
@@ -226,9 +226,9 @@ final class PPFM_Gate {
 	 * @return array{site_name: string, title: string, logo_id: int, logo_attr: array<string, string>, message: string, has_password: bool, form_action: string, error: string}
 	 */
 	private function view_data(): array {
-		$settings  = PPFM_Settings::get();
+		$settings  = UCPW_Settings::get();
 		$site_name = wp_strip_all_tags( get_bloginfo( 'name' ) );
-		$message   = '' !== $settings['message'] ? $settings['message'] : PPFM_Settings::default_message();
+		$message   = '' !== $settings['message'] ? $settings['message'] : UCPW_Settings::default_message();
 
 		// A logo deleted from the media library falls back to the site name.
 		$logo_id = $settings['logo_id'] && wp_get_attachment_image_url( $settings['logo_id'], 'full' ) ? $settings['logo_id'] : 0;
@@ -238,7 +238,7 @@ final class PPFM_Gate {
 			'title'        => '' !== $site_name ? $site_name . ' – ' . $message : $message,
 			'logo_id'      => $logo_id,
 			'logo_attr'    => array(
-				'class'         => 'ppfm-logo',
+				'class'         => 'ucpw-logo',
 				'alt'           => $site_name,
 				'loading'       => 'eager',
 				'decoding'      => 'async',

@@ -1,14 +1,14 @@
-/* Password Protection for Maintenance: settings screen. */
+/* Under Construction Password: settings screen. */
 
-.ppfm-settings .notice.inline {
+.ucpw-settings .notice.inline {
 	margin: 16px 0;
 }
 
-.ppfm-logo-preview:empty {
+.ucpw-logo-preview:empty {
 	display: none;
 }
 
-.ppfm-logo-preview img {
+.ucpw-logo-preview img {
 	display: block;
 	max-width: 240px;
 	max-height: 120px;
@@ -20,11 +20,11 @@
 	background: #f6f7f7;
 }
 
-.ppfm-logo-remove {
+.ucpw-logo-remove {
 	margin-inline-start: 8px;
 	vertical-align: middle;
 }
 
-.ppfm-logo-remove[hidden] {
+.ucpw-logo-remove[hidden] {
 	display: none;
 }
