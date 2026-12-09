@@ -27,7 +27,8 @@ The password is the only way in. Signed-in users see the maintenance page too un
 = What keeps working while maintenance mode is on =
 
 * The dashboard (`wp-admin`) and the login page.
-* The REST API, admin-ajax, admin-post and WP-Cron, so the block editor, forms and payment webhooks still work.
+* The REST API for signed-in users and apps, so the block editor works. WordPress's own content routes (`/wp-json/wp/v2/…` and oEmbed) are closed to everyone else until they enter the password.
+* Other plugins' REST API routes, admin-ajax, admin-post and WP-Cron, so forms and payment webhooks still work.
 * `robots.txt` and the favicon.
 
 = Search engines =
@@ -49,7 +50,7 @@ Development happens on GitHub: https://github.com/amusso01/Under-construction-pa
 
 Filters:
 
-* `ucpw_bypass` (bool, default false): return true to let a request through, for example from an allowlisted IP address or for a user role.
+* `ucpw_bypass` (bool, default false): return true to let a request through, for example from an allowlisted IP address or for a user role. It also applies to the REST API content routes.
 * `ucpw_access_duration` (int seconds, default 30 days): how long a visitor keeps access.
 * `ucpw_max_attempts` (int, default 5) and `ucpw_lockout_duration` (int seconds, default 15 minutes): the failed-attempt limit.
 * `ucpw_client_ip` (string): the IP address used for that limit. Only `REMOTE_ADDR` is used by default. Return the real address if the site sits behind a trusted proxy.
@@ -83,6 +84,13 @@ The password is the only way past it, for everyone. Enter it once and your brows
 = What happens if I don't set a password? =
 
 Nobody can get past the maintenance page while it is on. The settings screen warns you about this.
+
+= Is my content completely hidden? =
+
+Visitors without the password can't see your pages, posts, feeds, sitemaps or search results, and WordPress's own REST API content routes and oEmbed answer them with an error. Two things stay reachable:
+
+* Files in your media library, for anyone who knows their exact address. The web server sends them without asking WordPress.
+* Other plugins' REST API routes and AJAX actions, so their forms and webhooks keep working.
 
 = Is the password stored securely? =
 

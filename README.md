@@ -12,7 +12,8 @@ The plugin is meant to be published in the WordPress.org plugin directory as `un
 - The maintenance page is sent with HTTP 503 and `Retry-After`, so search engines treat the site as temporarily down. Other URLs redirect to it with a temporary 302.
 - The access cookie holds an HMAC, never the password. Changing the password locks out everyone who used the old one.
 - Wrong passwords are limited to 5 attempts per 15 minutes per IP address.
-- The dashboard, login, REST API, admin-ajax, admin-post, WP-Cron, `robots.txt` and the favicon keep working, so you can't lock yourself out.
+- The dashboard, login, admin-ajax, admin-post, WP-Cron, `robots.txt` and the favicon keep working, so you can't lock yourself out.
+- The REST API keeps working for signed-in users and apps (so the block editor works) and for other plugins' routes (so webhooks work). WordPress's own content routes (`/wp-json/wp/v2/…`, oEmbed) are closed to visitors who haven't entered the password.
 - A red "Maintenance mode: ON" item in the admin bar, and a preview of the page that works even while the plugin is off.
 - No external requests, no tracking, no theme changes.
 
@@ -39,7 +40,7 @@ The folder must be named `under-construction-password`: it is the plugin slug an
 
 | Hook | Type | Default | Purpose |
 |---|---|---|---|
-| `ucpw_bypass` | filter (bool) | `false` | Return `true` to let a request through without the password, e.g. for an allowlisted IP or a role. |
+| `ucpw_bypass` | filter (bool) | `false` | Return `true` to let a request through without the password, e.g. for an allowlisted IP or a role. Also applies to the REST API content routes. |
 | `ucpw_access_duration` | filter (int, seconds) | 30 days | How long a visitor keeps access. |
 | `ucpw_max_attempts` | filter (int) | 5 | Wrong passwords allowed before the form is blocked. |
 | `ucpw_lockout_duration` | filter (int, seconds) | 15 minutes | How long failed attempts are remembered. |

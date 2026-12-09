@@ -8,10 +8,13 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Intercepts front-end requests on `template_redirect`.
+ * Intercepts front-end requests on `template_redirect`, and closes WordPress's own REST API
+ * content routes on `rest_pre_dispatch`.
  *
- * Only front-end page rendering reaches `template_redirect`, so wp-admin, wp-login.php, the
- * REST API, admin-ajax, admin-post, cron and XML-RPC are never affected.
+ * Only front-end page rendering reaches `template_redirect`, so wp-admin, wp-login.php,
+ * admin-ajax, admin-post, cron and XML-RPC are never affected. In the REST API, only the core
+ * content routes (`/wp/v2/…`, oEmbed) are closed, and only to visitors who are not signed in and
+ * have not entered the password. Other plugins' routes keep working, so their webhooks do too.
  */
 final class UCPW_Gate {
 
@@ -42,10 +45,11 @@ final class UCPW_Gate {
 	}
 
 	/**
-	 * Register the front-end hook. Priority 1 runs before other redirects.
+	 * Register the front-end hook (priority 1 runs before other redirects) and the REST API gate.
 	 */
 	public function register_hooks(): void {
 		add_action( 'template_redirect', array( $this, 'handle_request' ), 1 );
+		add_filter( 'rest_pre_dispatch', array( $this, 'handle_rest_request' ), 10, 3 );
 	}
 
 	/**
@@ -68,15 +72,7 @@ final class UCPW_Gate {
 			return;
 		}
 
-		/**
-		 * Filters whether this request skips the maintenance page.
-		 *
-		 * Off by default: the password is the only way in, even for signed-in users. Return true
-		 * to let a request through, for example from an allowlisted IP address or for a role.
-		 *
-		 * @param bool $bypass Default false.
-		 */
-		if ( apply_filters( 'ucpw_bypass', false ) ) {
+		if ( $this->is_bypassed() ) {
 			return;
 		}
 
@@ -93,6 +89,73 @@ final class UCPW_Gate {
 		// 302, never 301: browsers cache a 301 for good and would keep redirecting after launch.
 		wp_safe_redirect( home_url( '/' ), 302, 'Under Construction Password' );
 		exit;
+	}
+
+	/**
+	 * Close WordPress's own content routes in the REST API to visitors who can't see the site.
+	 *
+	 * The REST API is served on `parse_request`, before `template_redirect`, so without this
+	 * anyone could read published pages and posts at /wp-json/wp/v2/. `rest_pre_dispatch` also
+	 * runs for each batch sub-request and each embedded link, so neither gets round it.
+	 *
+	 * @param mixed           $result  Response to send instead of dispatching, or null.
+	 * @param WP_REST_Server  $server  REST server.
+	 * @param WP_REST_Request $request Request being dispatched.
+	 * @return mixed `$result`, or a 401 error response for visitors without access.
+	 */
+	public function handle_rest_request( mixed $result, WP_REST_Server $server, WP_REST_Request $request ): mixed {
+		// Internal rest_do_request() calls (cron, WP-CLI) define no REST_REQUEST and are left alone.
+		if ( ! UCPW_Settings::is_enabled()
+			|| ! ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+			|| ! $this->is_protected_route( $request->get_route() ) ) {
+			return $result;
+		}
+
+		// A cache must never store content served to an unlocked visitor and replay it to strangers.
+		$this->prevent_caching();
+
+		// Signed-in users (the block editor, apps with application passwords) keep full access.
+		if ( is_user_logged_in() || $this->access->has_valid_cookie() || $this->is_bypassed() ) {
+			return $result;
+		}
+
+		// A response, not a WP_Error: batch requests pass this value to `rest_post_dispatch`
+		// unconverted, and core callbacks there require a WP_REST_Response.
+		return rest_convert_error_to_response(
+			new WP_Error(
+				'ucpw_locked',
+				__( 'This site is not public yet.', 'under-construction-password' ),
+				array( 'status' => rest_authorization_required_code() )
+			)
+		);
+	}
+
+	/**
+	 * Whether a REST route belongs to WordPress's own content routes.
+	 *
+	 * @param string $route Route such as /wp/v2/pages.
+	 */
+	private function is_protected_route( string $route ): bool {
+		// Core matches routes case-insensitively, so /WP/V2/pages must be caught too.
+		$route = trailingslashit( strtolower( $route ) );
+
+		return str_starts_with( $route, '/wp/v2/' ) || str_starts_with( $route, '/oembed/' );
+	}
+
+	/**
+	 * Whether this request is let through without the password.
+	 */
+	private function is_bypassed(): bool {
+		/**
+		 * Filters whether this request skips the maintenance page.
+		 *
+		 * Off by default: the password is the only way in, even for signed-in users. Return true
+		 * to let a request through, for example from an allowlisted IP address or for a role.
+		 * It also applies to WordPress's REST API content routes (/wp-json/wp/v2/…, oEmbed).
+		 *
+		 * @param bool $bypass Default false.
+		 */
+		return (bool) apply_filters( 'ucpw_bypass', false );
 	}
 
 	/**
