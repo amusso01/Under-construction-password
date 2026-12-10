@@ -42,6 +42,7 @@ The maintenance page is sent with HTTP status 503 and a `Retry-After` header. Se
 * "Preview what visitors see", available even while maintenance mode is off.
 * Changing the password locks out everyone who used the old one.
 * Wrong passwords are limited to 5 attempts per 15 minutes from one IP address.
+* Multisite ready: activate it on one site or for the whole network. Each site has its own switch and password, and entering the password on one site doesn't open the others.
 * No settings in your theme, no external requests, no tracking.
 
 = For developers =
@@ -102,7 +103,9 @@ The maintenance page, the redirects and every page shown to visitors who entered
 
 = Does it work on multisite? =
 
-Yes. Each site has its own settings.
+Yes. You can activate it on single sites or for the whole network. Each site has its own settings, password and on/off switch, and maintenance mode stays off on a site until someone switches it on in that site's dashboard.
+
+Access is per site too: a visitor who enters the password on one site can't see any other site of the network, even one that uses the same password, until they enter it there. Subdirectory, subdomain and mapped-domain sites are all supported.
 
 == Screenshots ==
 

@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * The cookie holds an expiry time and an HMAC of it, keyed with the site's auth salt and the
  * current password. It never contains the password, and changing the password invalidates
- * every cookie issued for the old one.
+ * every cookie issued for the old one. On multisite each site has its own cookie, signed for
+ * that site only, so unlocking one site neither opens nor locks another.
  */
 final class UCPW_Access {
 
@@ -69,7 +70,9 @@ final class UCPW_Access {
 			array(
 				'expires'  => (int) $expiry,
 				'path'     => COOKIEPATH ? COOKIEPATH : '/',
-				'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+				// Host-only, never COOKIE_DOMAIN: on a subdomain network that covers every site,
+				// and browsers refuse it on a site with its own mapped domain.
+				'domain'   => '',
 				'secure'   => is_ssl(),
 				'httponly' => true,
 				'samesite' => 'Lax',
@@ -107,19 +110,24 @@ final class UCPW_Access {
 
 	/**
 	 * Name of the access cookie, unique to this site.
+	 *
+	 * COOKIEHASH is shared by every site of a multisite network, so the site ID is added.
 	 */
 	private function cookie_name(): string {
-		return self::COOKIE_PREFIX . COOKIEHASH;
+		return self::COOKIE_PREFIX . COOKIEHASH . '_' . get_current_blog_id();
 	}
 
 	/**
-	 * HMAC of an expiry time.
+	 * HMAC of an expiry time, bound to this site.
+	 *
+	 * The sites of a network share one auth salt, so without the site ID a cookie copied
+	 * from one site would open another site that uses the same password.
 	 *
 	 * @param string $expiry   Unix timestamp.
 	 * @param string $password Current password.
 	 */
 	private function sign( string $expiry, string $password ): string {
-		return hash_hmac( 'sha256', $expiry, wp_salt( 'auth' ) . $password );
+		return hash_hmac( 'sha256', get_current_blog_id() . '|' . $expiry, wp_salt( 'auth' ) . $password );
 	}
 
 	/**
