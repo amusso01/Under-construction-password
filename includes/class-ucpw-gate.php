@@ -66,13 +66,9 @@ final class UCPW_Gate {
 			$this->render();
 		}
 
-		if ( $this->access->has_valid_cookie() ) {
+		if ( $this->access->has_valid_cookie() || $this->is_bypassed() ) {
 			// A page cache must never store an unlocked page and serve it to strangers.
 			$this->prevent_caching();
-			return;
-		}
-
-		if ( $this->is_bypassed() ) {
 			return;
 		}
 

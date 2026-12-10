@@ -98,7 +98,7 @@ It is stored as plain text, so you can copy it from the settings screen and send
 
 = Does it work with caching plugins? =
 
-The maintenance page, the redirects and every page shown to visitors who entered the password are sent with no-cache headers and the `DONOTCACHEPAGE` constant. Pages cached before you switched maintenance mode on can still be served by a caching plugin or host cache, so clear your cache after switching it on or off.
+The maintenance page, the redirects and every page shown to visitors who entered the password or were let through by `ucpw_bypass` are sent with no-cache headers and the `DONOTCACHEPAGE` constant. Pages cached before you switched maintenance mode on can still be served by a caching plugin or host cache, so clear your cache after switching it on or off.
 
 = Does it work on multisite? =
 
