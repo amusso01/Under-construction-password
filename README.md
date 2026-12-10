@@ -9,13 +9,13 @@ The plugin is meant to be published in the WordPress.org plugin directory as `un
 ## Features
 
 - Settings → Under Construction: an on/off switch, logo (from the media library), message and password.
-- The maintenance page is sent with HTTP 503 and `Retry-After`, so search engines treat the site as temporarily down. Other URLs redirect to it with a temporary 302.
+- Every URL shows the maintenance page, with HTTP 503 and `Retry-After`, so search engines treat the site as temporarily down. Nothing is redirected: after the password, visitors stay on the page they opened (block editor previews included).
 - The access cookie holds an HMAC, never the password. Changing the password locks out everyone who used the old one.
 - Wrong passwords are limited to 5 attempts per 15 minutes per IP address.
 - Multisite ready: activate it per site or network-wide. Each site has its own settings, password and access cookie (named per site, signed for that site, host-only), so unlocking one site never opens or locks another, and sites on mapped domains work.
 - The dashboard, login, admin-ajax, admin-post, WP-Cron, `robots.txt` and the favicon keep working, so you can't lock yourself out.
 - The REST API keeps working for signed-in users and apps (so the block editor works) and for other plugins' routes (so webhooks work). WordPress's own content routes (`/wp-json/wp/v2/…`, oEmbed) are closed to visitors who haven't entered the password.
-- A red "Maintenance mode: ON" item in the admin bar, and a preview of the page that works even while the plugin is off.
+- A red "Under construction: ON" item in the admin bar, and a preview of the page that works even while the plugin is off.
 - No external requests, no tracking, no theme changes.
 
 ## Requirements

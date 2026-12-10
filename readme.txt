@@ -14,13 +14,13 @@ Under construction and maintenance mode page with a password. Visitors see your 
 
 Under Construction Password closes your site while you build or fix it, and lets the right people in with a password.
 
-While maintenance mode is on, every page of the site redirects to the home page, which shows:
+While maintenance mode is on, every page of the site shows a maintenance page with:
 
 * your logo (or the site title if you haven't chosen one),
 * a short message, such as "Website under construction",
 * a password field.
 
-Anyone who enters the password you set sees the whole site for 30 days on that browser. Send the password to your client, your team or anyone else who needs to look around.
+Anyone who enters the password you set sees the whole site for 30 days on that browser. Send the password to your client, your team or anyone else who needs to look around. If you send someone a link to a page, they land on that page once they've entered the password.
 
 The password is the only way in. Signed-in users see the maintenance page too until they enter it. The dashboard, the login page, password reset and logout always keep working, so you can't lock yourself out.
 
@@ -33,12 +33,12 @@ The password is the only way in. Signed-in users see the maintenance page too un
 
 = Search engines =
 
-The maintenance page is sent with HTTP status 503 and a `Retry-After` header. Search engines then treat the site as temporarily down and keep it in their index. Other URLs redirect to the home page with a temporary (302) redirect, never a permanent one, so nothing lingers after launch.
+The maintenance page is sent with HTTP status 503 and a `Retry-After` header. Search engines then treat the site as temporarily down and keep it in their index. Every URL answers this way and nothing is redirected, so nothing lingers after launch.
 
 = Features =
 
 * Settings → Under Construction: an on/off switch, logo, message and password.
-* A red "Maintenance mode: ON" warning in the admin bar while the site is closed.
+* A red "Under construction: ON" warning in the admin bar while the site is closed.
 * "Preview what visitors see", available even while maintenance mode is off.
 * Changing the password locks out everyone who used the old one.
 * Wrong passwords are limited to 5 attempts per 15 minutes from one IP address.
@@ -80,7 +80,7 @@ No. The dashboard and the login page are never blocked. Sign in as usual and unt
 
 = Why do I see the maintenance page while signed in? =
 
-The password is the only way past it, for everyone. Enter it once and your browser remembers it for 30 days. To let signed-in administrators through automatically, use the `ucpw_bypass` filter shown under "For developers".
+The password is the only way past it, for everyone. Enter it once and your browser remembers it for 30 days. You stay on the page you opened, so the block editor's Preview shows your post as soon as you've entered it. To let signed-in administrators through automatically, use the `ucpw_bypass` filter shown under "For developers".
 
 = What happens if I don't set a password? =
 
@@ -99,7 +99,7 @@ It is stored as plain text, so you can copy it from the settings screen and send
 
 = Does it work with caching plugins? =
 
-The maintenance page, the redirects and every page shown to visitors who entered the password or were let through by `ucpw_bypass` are sent with no-cache headers and the `DONOTCACHEPAGE` constant. Pages cached before you switched maintenance mode on can still be served by a caching plugin or host cache, so clear your cache after switching it on or off.
+The maintenance page and every page shown to visitors who entered the password or were let through by `ucpw_bypass` are sent with no-cache headers and the `DONOTCACHEPAGE` constant. Pages cached before you switched maintenance mode on can still be served by a caching plugin or host cache, so clear your cache after switching it on or off.
 
 = Does it work on multisite? =
 

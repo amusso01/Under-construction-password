@@ -36,7 +36,7 @@ final class UCPW_Admin_Bar {
 		$admin_bar->add_node(
 			array(
 				'id'    => self::NODE_ID,
-				'title' => esc_html__( 'Maintenance mode: ON', 'under-construction-password' ),
+				'title' => esc_html__( 'Under construction: ON', 'under-construction-password' ),
 				'href'  => UCPW_Settings::page_url(),
 				'meta'  => array(
 					'title' => __( 'Visitors without the password see the maintenance page.', 'under-construction-password' ),

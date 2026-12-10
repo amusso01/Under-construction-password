@@ -1,6 +1,6 @@
 <?php
 /**
- * Gate: sends visitors to the maintenance page and handles the password form.
+ * Gate: shows visitors the maintenance page and handles the password form.
  *
  * @package UnderConstructionPassword
  */
@@ -74,17 +74,11 @@ final class UCPW_Gate {
 
 		if ( $this->is_unlock_attempt() ) {
 			$this->handle_unlock();
-			$this->render();
 		}
 
-		if ( $this->is_home_request() ) {
-			$this->render();
-		}
-
-		$this->prevent_caching();
-		// 302, never 301: browsers cache a 301 for good and would keep redirecting after launch.
-		wp_safe_redirect( home_url( '/' ), 302, 'Under Construction Password' );
-		exit;
+		// Every locked URL shows the maintenance page itself, with no redirect, so visitors who
+		// enter the password stay on the page they opened (block editor previews included).
+		$this->render();
 	}
 
 	/**
@@ -186,8 +180,8 @@ final class UCPW_Gate {
 	}
 
 	/**
-	 * Check the submitted password. On success, grant access and go to the home page.
-	 * On failure, set the error to show.
+	 * Check the submitted password. On success, grant access and reload the page the visitor
+	 * asked for. On failure, set the error to show.
 	 */
 	private function handle_unlock(): void {
 		$nonce = isset( $_POST[ self::NONCE_FIELD ] ) && is_string( $_POST[ self::NONCE_FIELD ] )
@@ -218,17 +212,32 @@ final class UCPW_Gate {
 		$this->access->clear_failures();
 		$this->access->grant();
 		$this->prevent_caching();
-		wp_safe_redirect( home_url( '/' ), 303, 'Under Construction Password' );
+		wp_safe_redirect( $this->current_url(), 303, 'Under Construction Password' );
 		exit;
 	}
 
 	/**
-	 * Whether the request is for the home URL itself (any query string included).
+	 * This request's URL on the site's own scheme and host: where the form posts to, and where
+	 * the visitor comes back to after the password.
+	 *
+	 * Built with home_url(), so the access cookie is always set on the host the site is served
+	 * from (a request can arrive on another one, such as the non-www host, before WordPress's
+	 * canonical redirect), and the password is sent over HTTPS when the site uses it. A path
+	 * outside the site's own falls back to the home page.
 	 */
-	private function is_home_request(): bool {
-		global $wp;
+	private function current_url(): string {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
+			? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) )
+			: '';
 
-		return $wp instanceof WP && '' === trim( (string) $wp->request, '/' );
+		// "/" for a site at the domain root, "/blog/" for one in a subdirectory.
+		$home_path = trailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+
+		if ( ! str_starts_with( $uri, $home_path ) ) {
+			return home_url( '/' );
+		}
+
+		return home_url( '/' . substr( $uri, strlen( $home_path ) ) );
 	}
 
 	/**
@@ -306,7 +315,8 @@ final class UCPW_Gate {
 			),
 			'message'      => $message,
 			'has_password' => '' !== $settings['password'],
-			'form_action'  => home_url( '/' ),
+			// A preview posts to the home page, so the password unlocks the site from there too.
+			'form_action'  => $this->is_preview() ? home_url( '/' ) : $this->current_url(),
 			'error'        => $this->error,
 		);
 	}
