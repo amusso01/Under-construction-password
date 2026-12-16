@@ -129,6 +129,10 @@ final class UCPW_Settings {
 	 * The Settings API has already unslashed the values. This runs twice when the option is first
 	 * created, so it must give the same result when fed its own output.
 	 *
+	 * Maintenance mode never goes on without a password, since nobody could get in. An empty
+	 * password while it is on keeps the stored one, so a cleared field never opens the site; with
+	 * no stored password, maintenance mode stays off.
+	 *
 	 * @param mixed $input Submitted values.
 	 * @return array{enabled: bool, logo_id: int, message: string, password: string}
 	 */
@@ -142,9 +146,22 @@ final class UCPW_Settings {
 
 		$message  = isset( $input['message'] ) && is_string( $input['message'] ) ? sanitize_text_field( $input['message'] ) : '';
 		$password = isset( $input['password'] ) && is_string( $input['password'] ) ? self::normalize_password( $input['password'] ) : '';
+		$enabled  = ! empty( $input['enabled'] );
+
+		if ( $enabled && '' === $password ) {
+			// Still the stored value: the option is written after this callback returns.
+			$password = self::password();
+
+			if ( '' !== $password ) {
+				add_settings_error( self::OPTION, 'ucpw-password-kept', esc_html__( 'The password can’t be empty while maintenance mode is on, so the current one was kept. Your other changes were saved.', 'under-construction-password' ) );
+			} else {
+				$enabled = false;
+				add_settings_error( self::OPTION, 'ucpw-no-password', esc_html__( 'Maintenance mode is still off because no password is set. Your other changes were saved.', 'under-construction-password' ) );
+			}
+		}
 
 		return array(
-			'enabled'  => ! empty( $input['enabled'] ),
+			'enabled'  => $enabled,
 			'logo_id'  => $logo_id,
 			'message'  => $message,
 			'password' => $password,

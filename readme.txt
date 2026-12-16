@@ -84,7 +84,7 @@ The password is the only way past it, for everyone. Enter it once and your brows
 
 = What happens if I don't set a password? =
 
-Nobody can get past the maintenance page while it is on. The settings screen warns you about this.
+You can't switch maintenance mode on without one: the settings screen keeps it off and tells you why. If you empty the password field while maintenance mode is on, the current password is kept, so the site never opens by accident.
 
 = Is my content completely hidden? =
 

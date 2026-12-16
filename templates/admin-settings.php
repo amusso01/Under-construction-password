@@ -20,7 +20,11 @@ defined( 'ABSPATH' ) || exit;
 
 	<?php if ( '' === $view['password'] ) : ?>
 		<div class="notice notice-warning inline">
-			<p><?php echo esc_html__( 'No password set: nobody can get past the maintenance page while it is on.', 'under-construction-password' ); ?></p>
+			<?php if ( $view['enabled'] ) : // Only possible when the option was changed outside this screen, e.g. with WP-CLI. ?>
+				<p><?php echo esc_html__( 'No password set: nobody can get past the maintenance page while it is on.', 'under-construction-password' ); ?></p>
+			<?php else : ?>
+				<p><?php echo esc_html__( 'Set a password to switch maintenance mode on.', 'under-construction-password' ); ?></p>
+			<?php endif; ?>
 		</div>
 	<?php endif; ?>
 
