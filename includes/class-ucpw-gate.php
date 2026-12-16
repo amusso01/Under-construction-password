@@ -1,6 +1,6 @@
 <?php
 /**
- * Gate: shows visitors the maintenance page and handles the password form.
+ * Gate: shows visitors the maintenance page, handles the password form and refuses comments.
  *
  * @package UnderConstructionPassword
  */
@@ -8,13 +8,15 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Intercepts front-end requests on `template_redirect`, and closes WordPress's own REST API
- * content routes on `rest_pre_dispatch`.
+ * Intercepts front-end requests on `template_redirect`, closes WordPress's own REST API content
+ * routes on `rest_pre_dispatch`, and refuses comments and pings from visitors who can't see the
+ * site.
  *
  * Only front-end page rendering reaches `template_redirect`, so wp-admin, wp-login.php,
- * admin-ajax, admin-post, cron and XML-RPC are never affected. In the REST API, only the core
- * content routes (`/wp/v2/…`, oEmbed) are closed, and only to visitors who are not signed in and
- * have not entered the password. Other plugins' routes keep working, so their webhooks do too.
+ * admin-ajax, admin-post and cron are never affected, and neither is XML-RPC, apart from
+ * pingbacks. In the REST API, only the core content routes (`/wp/v2/…`, oEmbed) are closed, and
+ * only to visitors who are not signed in and have not entered the password. Other plugins' routes
+ * keep working, so their webhooks do too.
  */
 final class UCPW_Gate {
 
@@ -45,11 +47,14 @@ final class UCPW_Gate {
 	}
 
 	/**
-	 * Register the front-end hook (priority 1 runs before other redirects) and the REST API gate.
+	 * Register the front-end hook (priority 1 runs before other redirects), the REST API gate and
+	 * the comment gates (priority 1 runs before captcha and anti-spam checks).
 	 */
 	public function register_hooks(): void {
 		add_action( 'template_redirect', array( $this, 'handle_request' ), 1 );
 		add_filter( 'rest_pre_dispatch', array( $this, 'handle_rest_request' ), 10, 3 );
+		add_action( 'pre_comment_on_post', array( $this, 'handle_comment' ), 1 );
+		add_filter( 'pings_open', array( $this, 'filter_pings_open' ) );
 	}
 
 	/**
@@ -121,6 +126,50 @@ final class UCPW_Gate {
 	}
 
 	/**
+	 * Refuse a comment from a visitor who can't see the site.
+	 *
+	 * The comment form posts to wp-comments-post.php, which never reaches `template_redirect`, so
+	 * without this bots could comment on hidden posts and learn their address from the redirect
+	 * that follows. `pre_comment_on_post` fires only for submitted comment forms: dashboard
+	 * replies, editor notes and comments that plugins store themselves are not affected.
+	 */
+	public function handle_comment(): void {
+		if ( ! UCPW_Settings::is_enabled() || $this->access->has_valid_cookie() || $this->is_bypassed() ) {
+			return;
+		}
+
+		wp_die(
+			esc_html__( 'This site is not public yet.', 'under-construction-password' ),
+			'',
+			array(
+				'response'  => 403,
+				'back_link' => true,
+			)
+		);
+	}
+
+	/**
+	 * Close trackbacks and pingbacks, which other sites (and bots) send without seeing the page.
+	 *
+	 * Signed-in users get the real value: XML-RPC apps read it along with a page and can save it
+	 * back, which would otherwise close that page's pings for good.
+	 *
+	 * @param mixed $open Whether the post accepts pings.
+	 * @return mixed `$open`, or false for visitors without access.
+	 */
+	public function filter_pings_open( mixed $open ): mixed {
+		if ( ! $open
+			|| ! UCPW_Settings::is_enabled()
+			|| is_user_logged_in()
+			|| $this->access->has_valid_cookie()
+			|| $this->is_bypassed() ) {
+			return $open;
+		}
+
+		return false;
+	}
+
+	/**
 	 * Whether a REST route belongs to WordPress's own content routes.
 	 *
 	 * @param string $route Route such as /wp/v2/pages.
@@ -141,7 +190,8 @@ final class UCPW_Gate {
 		 *
 		 * Off by default: the password is the only way in, even for signed-in users. Return true
 		 * to let a request through, for example from an allowlisted IP address or for a role.
-		 * It also applies to WordPress's REST API content routes (/wp-json/wp/v2/…, oEmbed).
+		 * It also applies to WordPress's REST API content routes (/wp-json/wp/v2/…, oEmbed), and
+		 * to comments, trackbacks and pingbacks.
 		 *
 		 * @param bool $bypass Default false.
 		 */

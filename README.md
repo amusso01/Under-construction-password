@@ -15,6 +15,7 @@ The plugin is meant to be published in the WordPress.org plugin directory as `un
 - Multisite ready: activate it per site or network-wide. Each site has its own settings, password and access cookie (named per site, signed for that site, host-only), so unlocking one site never opens or locks another, and sites on mapped domains work.
 - The dashboard, login, admin-ajax, admin-post, WP-Cron, `robots.txt` and the favicon keep working, so you can't lock yourself out.
 - The REST API keeps working for signed-in users and apps (so the block editor works) and for other plugins' routes (so webhooks work). WordPress's own content routes (`/wp-json/wp/v2/…`, oEmbed) are closed to visitors who haven't entered the password.
+- Comments, trackbacks and pingbacks are refused from visitors who haven't entered the password.
 - A red "Under construction: ON" item in the admin bar, and a preview of the page that works even while the plugin is off.
 - No external requests, no tracking, no theme changes.
 
@@ -41,7 +42,7 @@ The folder must be named `under-construction-password`: it is the plugin slug an
 
 | Hook | Type | Default | Purpose |
 |---|---|---|---|
-| `ucpw_bypass` | filter (bool) | `false` | Return `true` to let a request through without the password, e.g. for an allowlisted IP or a role. Also applies to the REST API content routes. |
+| `ucpw_bypass` | filter (bool) | `false` | Return `true` to let a request through without the password, e.g. for an allowlisted IP or a role. Also applies to the REST API content routes, comments, trackbacks and pingbacks. |
 | `ucpw_access_duration` | filter (int, seconds) | 30 days | How long a visitor keeps access. |
 | `ucpw_max_attempts` | filter (int) | 5 | Wrong passwords allowed before the form is blocked. |
 | `ucpw_lockout_duration` | filter (int, seconds) | 15 minutes | How long failed attempts are remembered. |

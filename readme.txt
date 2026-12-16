@@ -31,6 +31,8 @@ The password is the only way in. Signed-in users see the maintenance page too un
 * Other plugins' REST API routes, admin-ajax, admin-post and WP-Cron, so forms and payment webhooks still work.
 * `robots.txt` and the favicon.
 
+Comments, trackbacks and pingbacks are refused from visitors who haven't entered the password, so spam bots can't post to your hidden pages.
+
 = Search engines =
 
 The maintenance page is sent with HTTP status 503 and a `Retry-After` header. Search engines then treat the site as temporarily down and keep it in their index. Every URL answers this way and nothing is redirected, so nothing lingers after launch.
@@ -51,7 +53,7 @@ Development happens on GitHub: https://github.com/amusso01/Under-construction-pa
 
 Filters:
 
-* `ucpw_bypass` (bool, default false): return true to let a request through, for example from an allowlisted IP address or for a user role. It also applies to the REST API content routes.
+* `ucpw_bypass` (bool, default false): return true to let a request through, for example from an allowlisted IP address or for a user role. It also applies to the REST API content routes, comments, trackbacks and pingbacks.
 * `ucpw_access_duration` (int seconds, default 30 days): how long a visitor keeps access.
 * `ucpw_max_attempts` (int, default 5) and `ucpw_lockout_duration` (int seconds, default 15 minutes): the failed-attempt limit.
 * `ucpw_client_ip` (string): the IP address used for that limit. Only `REMOTE_ADDR` is used by default. Return the real address if the site sits behind a trusted proxy.
