@@ -103,6 +103,24 @@ It is stored as plain text, so you can copy it from the settings screen and send
 
 The maintenance page and every page shown to visitors who entered the password or were let through by `ucpw_bypass` are sent with no-cache headers and the `DONOTCACHEPAGE` constant. Pages cached before you switched maintenance mode on can still be served by a caching plugin or host cache, so clear your cache after switching it on or off.
 
+= Does it work behind Cloudflare or another proxy? =
+
+Yes, but check one thing. Wrong passwords are counted per IP address, and behind a proxy WordPress may see the proxy's address for every visitor. Five wrong passwords from anyone would then block the form for everyone for 15 minutes.
+
+Many hosts already pass on the visitor's real address. If yours doesn't, supply it with the `ucpw_client_ip` filter, in a small plugin of your own or your theme's `functions.php`. For Cloudflare:
+
+`add_filter( 'ucpw_client_ip', fn( $ip ) => $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $ip );`
+
+Only do this if your server accepts traffic from Cloudflare alone. Otherwise anyone can put a false address in that header and get round the limit.
+
+= My host shows its own error page instead of the maintenance page =
+
+Some hosts and CDNs replace every page sent with status 503 with an error page of their own. You can send the maintenance page with status 200 instead:
+
+`add_filter( 'ucpw_status_code', fn() => 200 );`
+
+Only do this on a site that search engines don't list yet. The maintenance page asks not to be indexed, and without the 503 they can take that as final and drop your pages from their results.
+
 = Does it work on multisite? =
 
 Yes. You can activate it on single sites or for the whole network. Each site has its own settings, password and on/off switch, and maintenance mode stays off on a site until someone switches it on in that site's dashboard.

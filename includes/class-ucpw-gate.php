@@ -300,6 +300,12 @@ final class UCPW_Gate {
 		}
 
 		nocache_headers();
+
+		// WordPress sends no-store and private to every visitor only since 6.8 (before, only to
+		// signed-in users). Without them, some proxies and CDNs may keep a copy of the page.
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private' );
+		}
 	}
 
 	/**

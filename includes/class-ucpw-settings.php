@@ -21,13 +21,16 @@ final class UCPW_Settings {
 	/**
 	 * Values used when nothing is stored yet.
 	 *
+	 * The message stays empty, which shows `default_message()`: storing the translated text would
+	 * freeze it in the language the site had when the plugin was activated.
+	 *
 	 * @return array{enabled: bool, logo_id: int, message: string, password: string}
 	 */
 	public static function defaults(): array {
 		return array(
 			'enabled'  => false,
 			'logo_id'  => 0,
-			'message'  => self::default_message(),
+			'message'  => '',
 			'password' => '',
 		);
 	}
